@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>mock phoenix month</title>
+<style>
+  body { font: 14px/1.6 system-ui, "Microsoft YaHei", sans-serif; margin: 24px; }
+  .form-part { border: 1px solid #eee; padding: 16px; margin-bottom: 16px; }
+  .form-item { display: flex; gap: 12px; align-items: center; margin: 8px 0; }
+  .form-item__text { width: 120px; color: #555; }
+  .form-item__required { color: #f5222d; margin-right: 2px; }
+  .phoenix-select { position: relative; display: inline-block; }
+  .phoenix-select__input { width: 180px; height: 30px; border: 1px solid #ccc; border-radius: 4px; padding: 0 8px; }
+  .common-unmodeled-layer { position: fixed; left: 180px; top: 90px; z-index: 99; }
+  .phoenix-calendar { background: #fff; border: 1px solid #ddd; box-shadow: 0 4px 14px rgba(0,0,0,.12); padding: 8px; }
+  .phoenix-calendar-year-select, .phoenix-calendar-month-select { cursor: pointer; color: #1677ff; margin-right: 8px; }
+  .cell { display: inline-block; padding: 2px 8px; margin: 2px; cursor: pointer; border-radius: 3px; }
+  .cell:hover { background: #f0f5ff; }
+</style>
+</head>
+<body>
+  <div class="form-part" data-part="教育经历">
+    <div class="form-item">
+      <div class="form-item__text"><span class="form-item__required">*</span>开始时间</div>
+      <div class="form-item__control">
+        <div class="phoenix-select">
+          <input class="phoenix-select__input phoenix-select__input--large phoenix-select__input--unText" readonly placeholder="请选择">
+          <span class="phoenix-select__calcEle" style="display:none"></span>
+        </div>
+      </div>
+    </div>
+    <div class="form-item">
+      <div class="form-item__text"><span class="form-item__required">*</span>结束时间</div>
+      <div class="form-item__control">
+        <div class="phoenix-select">
+          <input class="phoenix-select__input phoenix-select__input--large phoenix-select__input--unText" readonly placeholder="请选择">
+          <span class="phoenix-select__calcEle" style="display:none"></span>
+        </div>
+        <label class="ongoing"><input type="checkbox" id="ongoingEnd"> 至今</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-item">
+    <div class="form-item__text"><span class="form-item__required">*</span>姓名</div>
+    <div class="form-item__control"><div class="phoenix-input"><input class="phoenix-input__input" placeholder="请输入"></div></div>
+  </div>
+
+  <!-- 月份浮层（默认隐藏；真实场景由可信点击展开） -->
+  <div class="common-unmodeled-layer" id="month-layer" style="display:none">
+    <div class="phoenix-date-picker">
+      <div class="phoenix-calendar phoenix-calendar-month-calendar">
+        <a class="phoenix-calendar-year-select">2026年</a>
+        <a class="phoenix-calendar-month-select">11月</a>
+        <div id="year-panel" style="display:none"></div>
+        <div id="month-panel" style="display:none"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // 极简 phoenix 仿造：点年份 → 出年份格子；点月份 → 出月份格子；点格子 → 回写 input.value
+  (function () {
+    var layer = document.getElementById('month-layer');
+    var yearPanel = document.getElementById('year-panel');
+    var monthPanel = document.getElementById('month-panel');
+    var yearSel = layer.querySelector('.phoenix-calendar-year-select');
+    var monthSel = layer.querySelector('.phoenix-calendar-month-select');
+    var activeInput = null;
+    var curYear = 2026;
+    var curMonth = 11;
+
+    function cells(host, list, onPick) {
+      host.innerHTML = '';
+      list.forEach(function (t) {
+        var s = document.createElement('span');
+        s.className = 'cell';
+        s.textContent = t;
+        s.addEventListener('click', function () { onPick(t); });
+        host.appendChild(s);
+      });
+    }
+
+    yearSel.addEventListener('click', function () {
+      var list = [];
+      for (var y = 2019; y <= 2030; y++) list.push(String(y));
+      cells(yearPanel, list, function (t) { curYear = +t; yearSel.textContent = t + '年'; yearPanel.style.display = 'none'; });
+      yearPanel.style.display = 'block';
+    });
+
+    monthSel.addEventListener('click', function () {
+      var list = [];
+      for (var m = 1; m <= 12; m++) list.push(m + '月');
+      cells(monthPanel, list, function (t) {
+        curMonth = parseInt(t, 10);
+        monthSel.textContent = t;
+        monthPanel.style.display = 'none';
+        if (activeInput) {
+          activeInput.value = curYear + '-' + String(curMonth).padStart(2, '0');
+          var calc = activeInput.parentElement.querySelector('.phoenix-select__calcEle');
+          if (calc) calc.textContent = activeInput.value;
+        }
+        layer.style.display = 'none';
+      });
+      monthPanel.style.display = 'block';
+    });
+
+    // 真实 phoenix 由「可信点击」展开浮层；mock 里点 input 也能展开，方便断言
+    document.addEventListener('click', function (e) {
+      var inp = e.target.closest && e.target.closest('.phoenix-select__input--unText');
+      if (!inp) return;
+      activeInput = inp;
+      var v = (inp.value || '').split('-');
+      if (v.length === 2) { curYear = +v[0]; curMonth = +v[1]; }
+      yearSel.textContent = curYear + '年';
+      monthSel.textContent = curMonth + '月';
+      layer.style.display = 'block';
+    });
+
+    window.__MOCK = { open: function () { layer.style.display = 'block'; }, input: function (i) { return document.querySelectorAll('.phoenix-select__input--unText')[i]; } };
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,161 @@
+{
+  "manifest_version": 3,
+  "name": "一键批量投递简历",
+  "version": "4.7.6",
+  "description": "支持BOSS直聘、智联等8大招聘网站一键批量投递，并支持北森/大易网申表单自动填充。AI风险分析、简历匹配评分、瀑布流实时同步、投递统计与导出",
+  "permissions": [
+    "storage",
+    "alarms",
+    "notifications",
+    "activeTab",
+    "scripting",
+    "debugger"
+  ],
+  "host_permissions": [
+    "https://www.zhipin.com/*",
+    "https://*.zhaopin.com/*",
+    "https://zhaopin.com/*",
+    "https://*.zhiye.com/*",
+    "https://*.hotjob.cn/*",
+    "https://www.iguopin.com/*",
+    "https://www.ncss.cn/*",
+    "https://www.51job.com/*",
+    "https://www.liepin.com/*",
+    "https://www.shixiseng.com/*",
+    "https://www.xiaoyoubang.com/*",
+    "https://api.deepseek.com/*",
+    "https://api.openai.com/*"
+  ],
+  "action": {
+    "default_title": "一键投递简历 — 点击打开/关闭面板"
+  },
+  "background": {
+    "service_worker": "background/service-worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.zhipin.com/*"
+      ],
+      "js": [
+        "vendor/pdf.min.js",
+        "vendor/pdf.worker.min.js",
+        "content/adapters/base.js",
+        "content/adapters/zhipin.js",
+        "content/content.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://*.zhaopin.com/*",
+        "https://zhaopin.com/*"
+      ],
+      "js": [
+        "vendor/pdf.min.js",
+        "vendor/pdf.worker.min.js",
+        "content/adapters/base.js",
+        "content/adapters/zhaopin.js",
+        "content/content.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.iguopin.com/*"
+      ],
+      "js": [
+        "vendor/pdf.min.js",
+        "vendor/pdf.worker.min.js",
+        "content/adapters/base.js",
+        "content/adapters/iguopin.js",
+        "content/content.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.ncss.cn/*"
+      ],
+      "js": [
+        "vendor/pdf.min.js",
+        "vendor/pdf.worker.min.js",
+        "content/adapters/base.js",
+        "content/adapters/ncss.js",
+        "content/content.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.51job.com/*"
+      ],
+      "js": [
+        "vendor/pdf.min.js",
+        "vendor/pdf.worker.min.js",
+        "content/adapters/base.js",
+        "content/adapters/51job.js",
+        "content/content.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.liepin.com/*"
+      ],
+      "js": [
+        "vendor/pdf.min.js",
+        "vendor/pdf.worker.min.js",
+        "content/adapters/base.js",
+        "content/adapters/liepin.js",
+        "content/content.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.shixiseng.com/*"
+      ],
+      "js": [
+        "vendor/pdf.min.js",
+        "vendor/pdf.worker.min.js",
+        "content/adapters/base.js",
+        "content/adapters/shixiseng.js",
+        "content/content.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.xiaoyoubang.com/*"
+      ],
+      "js": [
+        "vendor/pdf.min.js",
+        "vendor/pdf.worker.min.js",
+        "content/adapters/base.js",
+        "content/adapters/xiaoyoubang.js",
+        "content/content.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://*.zhiye.com/*",
+        "https://*.hotjob.cn/*"
+      ],
+      "js": [
+        "content/form/form-core.js",
+        "content/form/phoenix.js",
+        "content/form/fill-engine.js",
+        "content/form/beisen-fill.js",
+        "content/form/fill-ui.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

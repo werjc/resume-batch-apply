@@ -1,0 +1,25 @@
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Node
+node_modules/
+
+# Temp
+*.tmp
+*.log
+*.bak-*/
+*.bak-*
+
+# Local secrets and private documents
+.env
+.env.*
+*.pem
+*.key
+*_简历.md
+resume-*.md
